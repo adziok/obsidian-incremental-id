@@ -8,7 +8,6 @@ All notable changes to this project will be documented in this file. See [standa
 ### Bug Fixes
 
 * clear insertCurrentIncrementalId when the plugin unloads ([5cf867e](https://github.com/adziok/obsidian-incremental-id/commit/5cf867e9c34d1daeef520c920642d3cc8a27b279))
-* command removal and unload cleanup, CLUADE.md ([48e51a2](https://github.com/adziok/obsidian-incremental-id/commit/48e51a2210091a4ee4d389484bc183c0d9f08716))
 * remove the correct command when an ID definition is deleted ([329fa1f](https://github.com/adziok/obsidian-incremental-id/commit/329fa1f207cea212d38e70a281323396c86de517))
 
 ## [0.5.0](https://github.com/adziok/obsidian-incremental-id/compare/0.4.2...0.5.0) (2026-08-29)
