@@ -15,7 +15,7 @@ npm run build          # tsc type-check (no emit) + production esbuild bundle ->
 npx jest               # run all tests (CI uses this; there is no npm test script)
 npx jest src/generate-incremental-id.test.ts   # single test file
 npx jest -t "<test name>"                       # single test by name
-npm run eslint         # lint src/**/*.ts (CI gate); eslint:fix to autofix
+npm run eslint         # lint the repo with eslint-plugin-obsidianmd (CI gate); eslint:fix to autofix
 npm run prettier:fix   # format src/**/*.ts
 npm run commit         # commitizen (conventional commits)
 ```
@@ -25,7 +25,7 @@ CI (`.github/workflows/ci.yml`) runs lint on Node 24, and jest plus the build on
 ## Architecture
 
 - `src/main.ts` only re-exports `IncrementalIdPlugin` (`src/incremental-id-plugin.ts`), the bundle's entry point.
-- **Startup order in `onload`**: load configuration → register commands → run migrations → add settings tab → attach the Templater helpers to the global `app` object (via `@ts-ignore`; there is no typed API for this).
+- **Startup order in `onload`**: load configuration → register commands → run migrations → add settings tab → attach the Templater helpers to `this.app` (the same object Templater sees as `app`). These helpers, and Obsidian's internal `app.commands`, are declared on `App` through module augmentation in `src/types/index.ts`. Use `this.app` / `plugin.app`, never the global `app`.
 - **`IncrementalIdConfiguration`** (`src/configuration/`) owns the persisted state (`IncrementalIdPluginConfiguration`: `idDefinitions` + `appliedMigrations`), stored in the vault's `data.json` through `plugin.loadData/saveData`. Saved data is shallow-merged over `DEFAULT_CONFIGURATION`. `getIncrementId` changes and saves the counter before returning the definition; `getCurrentId` only reads.
 - **`generateIncrementalId`** is a pure formatter (`prefix + separator + iteration`, with optional zero padding). It never mutates the counter. This is the file covered by unit tests.
 - **`CommandHandler`** registers and removes one editor command per definition. The settings tab (`src/settings/incremental-id-plugin-setting-tab.ts`) calls `commandHandler.add(old, new)` / `remove(def)` when definitions change, and runs `isIdDefinitionValid` before saving. Validation errors are shown through `Logger` (Obsidian `Notice`s), not thrown.
@@ -34,13 +34,13 @@ CI (`.github/workflows/ci.yml`) runs lint on Node 24, and jest plus the build on
 Command IDs: a command is registered with `id: prefix`, and Obsidian stores it as `<plugin id>:<prefix>`, which is what `CommandHandler.getCommandId` returns for removal. Keep the registered `id` as the bare prefix, because users' hotkeys are bound to it.
 ## Testing
 
-Jest with `ts-jest`. `jest.config.js` maps the `obsidian` import to `test/mocks/obsidian.ts`, a minimal hand-written stub (`Notice`, `App`, and empty `Plugin` / `PluginSettingTab` classes). Code under test that touches other Obsidian APIs needs the mock extended. Test files use both `*.test.ts` and `*.spec.ts`, placed next to the source file.
+Jest with `ts-jest`. `jest.config.js` maps the `obsidian` import to `test/mocks/obsidian.ts`, a minimal hand-written stub (`Notice`, `App`, and empty `Plugin` / `PluginSettingTab` classes). Code under test that touches other Obsidian APIs needs the mock extended. `test/setup.ts` stubs Obsidian's global DOM helpers (currently `createFragment`) for the Node test environment. Test files use both `*.test.ts` and `*.spec.ts`, placed next to the source file.
 
 ## Code style
 
-Prettier: single quotes, trailing commas, 120-column lines. ESLint enforces 2-space indentation, Prettier formatting, no unused variables and no `any`. Only `src/**/*.ts` is linted and formatted. Root build scripts use tabs.
+Prettier: single quotes, trailing commas, 120-column lines; run through ESLint for `*.ts` files only. ESLint 9 uses a flat config (`eslint.config.mjs`) built on `eslint-plugin-obsidianmd`'s recommended rules, which include type-aware `typescript-eslint` checks. It also lints `manifest.json`, `package.json` (banned dependencies) and `LICENSE`. Its rules that matter most here: no inline `element.style` assignments (use classes in `styles.css`), no `innerHTML` (build DOM with `createEl` / `createFragment`), headings via `Setting.setHeading()`, and descriptions required on `eslint-disable` directives. Root build scripts use tabs and are not linted.
 
-Don't add comments that explain what the code does or why a change was made. Put explanations in the commit message or PR description instead. Keep tool directives such as `// eslint-disable-next-line` and `// @ts-ignore`.
+Don't add comments that explain what the code does or why a change was made. Put explanations in the commit message or PR description instead. Tool directives such as `// eslint-disable-next-line` are the exception, and need a `-- reason` description.
 
 ## Releases
 
