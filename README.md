@@ -18,6 +18,12 @@ Example:
 <% await app.insertIncrementalId('DN') %>
 ```
 
+### Change an existing ID
+Each ID has a name, a prefix, a separator (`-` by default), its current iteration and optional leading zeros. You can rename an existing ID, and change its separator and current iteration. Its prefix can't change, because commands and templates refer to it.
+
+- **No separator:** clear the separator field to get IDs like `TD1`. With a prefix that ends in a digit, such as `R8`, IDs without a separator can be hard to read: `R81` is `R8` + `1`.
+- **Current iteration** is the last number used, so the next ID gets the following number. Lowering it can create IDs that already exist.
+
 ### Reuse the same ID in template
 If you want to reuse the same ID in the template you can use the following code:
 ```javascript
