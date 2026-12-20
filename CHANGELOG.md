@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.5.2](https://github.com/adziok/obsidian-incremental-id/compare/0.5.1...0.5.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* build notices without innerHTML and correct their titles ([1e8d57e](https://github.com/adziok/obsidian-incremental-id/commit/1e8d57e27b8b83b28c80c8ebc4add8b9b53c4d97))
+
 ## [0.5.1](https://github.com/adziok/obsidian-incremental-id/compare/0.5.0...0.5.1) (2026-12-20)
 
 

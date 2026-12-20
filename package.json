@@ -1,6 +1,6 @@
 {
 	"name": "incremental-id",
-	"version": "0.5.1",
+	"version": "0.5.2",
 	"description": "Allow to generate Jira like ids.",
 	"main": "main.js",
 	"scripts": {
