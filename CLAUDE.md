@@ -44,8 +44,10 @@ Don't add comments that explain what the code does or why a change was made. Put
 
 ## Releases
 
-Releases are automated, so don't bump versions by hand:
-- Every push to `master` runs `.github/workflows/version-bump.yml`. It runs `standard-version` (`npm run release`), which reads conventional commit messages to bump `package.json`, `package-lock.json`, `manifest.json` and `versions.json`, updates `CHANGELOG.md`, then tags and pushes. `versions.json` is updated by `scripts/versions-updater.cjs`, which adds the new version at the top of the file.
-- Pushing the tag triggers `release.yml`, which builds the plugin and attaches `main.js`, `manifest.json` and `styles.css` to a GitHub release.
+Releases are automated with release-please (`.github/workflows/release-please.yml`), so don't bump versions or edit `CHANGELOG.md` by hand:
+- Every push to `master` updates an open release PR. The PR bumps `package.json`, `package-lock.json`, `manifest.json` (via `extra-files` in `release-please-config.json`) and `.release-please-manifest.json`, and adds the changelog entry.
+- Merging the release PR creates a draft GitHub release and its tag (no `v` prefix, as Obsidian requires the tag to equal `manifest.json`'s `version`). The same workflow then lints, tests and builds, attests `main.js` and `styles.css`, uploads `main.js`, `manifest.json` and `styles.css`, and publishes the release.
+- release-please opens the PR with `GITHUB_TOKEN`, so CI doesn't run on it.
 - Commit messages must follow Conventional Commits (`feat:`, `fix:`, `ci:`, `chore:` …) because they drive the version bump.
+- `versions.json` isn't updated automatically. Obsidian only reads it when a user's app is older than `manifest.json`'s `minAppVersion`, so it only needs changes when you raise `minAppVersion`. In that change, add the upcoming version with the new `minAppVersion`, and make sure the last release under the old `minAppVersion` is listed, so older apps can still install it.
 - `main.js` is a build output and is gitignored. Never edit it.
