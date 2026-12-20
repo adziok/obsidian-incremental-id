@@ -64,4 +64,19 @@ describe('generateIncrementalId', () => {
     const result = await generateIncrementalId(configuration);
     expect(result).toBe('DN-100');
   });
+
+  it('should return id without a separator when the separator is empty', async () => {
+    const configuration: IdDefinition = {
+      name: 'Todo',
+      prefix: 'TD',
+      separator: '',
+      leadingZeros: {
+        enabled: false,
+        numberOfZeros: 8,
+      },
+      currentIteration: 1,
+    };
+
+    expect(await generateIncrementalId(configuration)).toBe('TD1');
+  });
 });

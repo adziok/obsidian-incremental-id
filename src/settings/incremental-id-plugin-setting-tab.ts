@@ -2,7 +2,7 @@ import { PluginSettingTab, Setting } from 'obsidian';
 import { Logger } from '../utils';
 import { IncrementalIdPlugin } from '../incremental-id-plugin';
 import { IncrementalIdConfiguration } from '../configuration/incremental-id-configuration';
-import { isIdDefinitionValid } from './is-id-definition-valid';
+import { isIdDefinitionValid, parseIteration } from './is-id-definition-valid';
 import { IdDefinition } from '../types';
 
 export class IncrementalIdPluginSettingTab extends PluginSettingTab {
@@ -41,9 +41,11 @@ export class IncrementalIdPluginSettingTab extends PluginSettingTab {
           });
       })
       .addText((cb) => {
-        cb.setPlaceholder('Provide separator for your ID').onChange(async (separator: string) => {
-          tempIdDefinition.separator = separator;
-        });
+        cb.setPlaceholder('No separator')
+          .setValue(tempIdDefinition.separator)
+          .onChange(async (separator: string) => {
+            tempIdDefinition.separator = separator;
+          });
       })
       .addText((cb) => {
         cb.setPlaceholder('Provide current iteration for your ID')
@@ -107,6 +109,12 @@ export class IncrementalIdPluginSettingTab extends PluginSettingTab {
     new Setting(this.containerEl).setDesc(
       'Leading zeros generate zeros before current iteration, for example: CD-00000001, CD-00000002, CD-00000003',
     );
+    new Setting(this.containerEl).setDesc(
+      'You can change the separator and the current iteration of an existing ID. Leave the separator empty for IDs like CD1.',
+    );
+    new Setting(this.containerEl).setDesc(
+      'The current iteration is the last number used, so the next ID gets the following number. Lowering it can create IDs that already exist.',
+    );
 
     this.config.configuration.idDefinitions.forEach((idDefinition, index) => {
       const s = new Setting(this.containerEl)
@@ -128,8 +136,28 @@ export class IncrementalIdPluginSettingTab extends PluginSettingTab {
             });
         })
         .addText((cb) => cb.setDisabled(true).setValue(idDefinition.prefix))
-        .addText((cb) => cb.setDisabled(true).setValue(idDefinition.separator))
-        .addText((cb) => cb.setDisabled(true).setValue(idDefinition.currentIteration.toString()))
+        .addText((cb) => {
+          cb.setPlaceholder('No separator')
+            .setValue(idDefinition.separator)
+            .onChange(async (separator: string) => {
+              await this.updateDefinition(index, { separator });
+            });
+        })
+        .addText((cb) => {
+          cb.setPlaceholder('Current iteration')
+            .setValue(idDefinition.currentIteration.toString())
+            .onChange(async (value: string) => {
+              if (!value.trim()) {
+                return;
+              }
+              const currentIteration = parseIteration(value);
+              if (currentIteration === undefined) {
+                Logger.error(new Error('You need provide positive integer or 0'));
+                return;
+              }
+              await this.updateDefinition(index, { currentIteration });
+            });
+        })
         .addText((cb) => cb.setDisabled(true).setValue(idDefinition.leadingZeros.numberOfZeros.toString()))
         .addToggle((cb) => cb.setDisabled(true).setValue(idDefinition.leadingZeros.enabled))
         .addButton((cb) => {
@@ -146,6 +174,15 @@ export class IncrementalIdPluginSettingTab extends PluginSettingTab {
       s.infoEl.remove();
       s.settingEl.addClass('incremental-id-definition');
     });
+  }
+
+  private async updateDefinition(index: number, changes: Partial<IdDefinition>): Promise<void> {
+    const current = this.config.configuration.idDefinitions[index];
+    if (!current) {
+      return;
+    }
+    this.config.configuration.idDefinitions[index] = { ...current, ...changes };
+    await this.config.save();
   }
 
   display() {

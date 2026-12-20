@@ -18,6 +18,17 @@ const isLeadingZerosInvalid = (
   return currValidationState;
 };
 
+export const isIterationValid = (iteration: number): boolean => Number.isSafeInteger(iteration) && iteration >= 0;
+
+export const parseIteration = (value: string): number | undefined => {
+  const trimmed = value.trim();
+  if (!/^\d+$/.test(trimmed)) {
+    return undefined;
+  }
+  const iteration = Number(trimmed);
+  return isIterationValid(iteration) ? iteration : undefined;
+};
+
 // TODO migrate to class-validator
 export const isIdDefinitionValid = (def: IdDefinition, existingDefinitions: IdDefinition[]) => {
   let invalid = false;
@@ -33,7 +44,7 @@ export const isIdDefinitionValid = (def: IdDefinition, existingDefinitions: IdDe
     Logger.error(new Error('You need provide unique prefix from letters and numbers with at least 2 characters'));
     invalid = true;
   }
-  if (!Number.isInteger(def.currentIteration) || def.currentIteration < 0) {
+  if (!isIterationValid(def.currentIteration)) {
     Logger.error(new Error('You need provide positive integer or 0'));
     invalid = true;
   }

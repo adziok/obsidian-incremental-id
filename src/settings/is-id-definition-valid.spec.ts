@@ -1,4 +1,4 @@
-import { isIdDefinitionValid } from './is-id-definition-valid';
+import { isIdDefinitionValid, parseIteration } from './is-id-definition-valid';
 
 describe('isIdDefinitionValid', () => {
   describe('prefix validation', () => {
@@ -261,5 +261,20 @@ describe('isIdDefinitionValid', () => {
         ),
       ).toEqual(true);
     });
+  });
+});
+
+describe('parseIteration', () => {
+  it.each([
+    ['0', 0],
+    ['42', 42],
+    [' 7 ', 7],
+    ['00012', 12],
+  ])('parses %p as %p', (value, expected) => {
+    expect(parseIteration(value)).toBe(expected);
+  });
+
+  it.each(['', '-1', '1.5', '1e3', '0x10', 'abc', '12abc', '99999999999999999999'])('rejects %p', (value) => {
+    expect(parseIteration(value)).toBeUndefined();
   });
 });
