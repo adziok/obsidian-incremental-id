@@ -13,3 +13,13 @@ export interface IncrementalIdPluginConfiguration {
   appliedMigrations: string[];
   idDefinitions: IdDefinition[];
 }
+
+declare module 'obsidian' {
+  interface App {
+    commands: {
+      removeCommand(id: string): void;
+    };
+    insertIncrementalId?: (prefix: string) => Promise<string | undefined>;
+    insertCurrentIncrementalId?: (prefix: string) => Promise<string | undefined>;
+  }
+}

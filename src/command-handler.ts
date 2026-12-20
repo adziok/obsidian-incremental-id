@@ -34,9 +34,7 @@ export class CommandHandler {
 
   remove(idDefinition: IdDefinition | null): void {
     if (idDefinition) {
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      app.commands.removeCommand(this.getCommandId(idDefinition.prefix));
+      this.plugin.app.commands.removeCommand(this.getCommandId(idDefinition.prefix));
     }
   }
 

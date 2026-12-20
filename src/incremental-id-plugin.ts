@@ -15,19 +15,13 @@ export class IncrementalIdPlugin extends Plugin {
 
     this.addSettingTab(new IncrementalIdPluginSettingTab(this, this.configuration));
 
-    // TODO find less hacky way
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    app.insertIncrementalId = async (prefix: string) => {
+    this.app.insertIncrementalId = async (prefix: string) => {
       const idDef = await this.configuration.getIncrementId(prefix);
       if (idDef) {
         return generateIncrementalId(idDef);
       }
     };
-    // TODO find less hacky way
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    app.insertCurrentIncrementalId = async (prefix: string) => {
+    this.app.insertCurrentIncrementalId = async (prefix: string) => {
       const idDef = await this.configuration.getCurrentId(prefix);
       if (idDef) {
         return generateIncrementalId(idDef);
@@ -36,13 +30,8 @@ export class IncrementalIdPlugin extends Plugin {
   }
 
   onunload() {
-    // TODO find less hacky way
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    app.insertIncrementalId = undefined;
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    app.insertCurrentIncrementalId = undefined;
+    this.app.insertIncrementalId = undefined;
+    this.app.insertCurrentIncrementalId = undefined;
   }
 
   private async loadConfiguration() {

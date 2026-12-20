@@ -59,7 +59,7 @@ export class IncrementalIdConfiguration {
     await this.plugin.saveData(data);
   }
 
-  private _load() {
-    return this.plugin.loadData();
+  private async _load(): Promise<Partial<IncrementalIdPluginConfiguration> | null> {
+    return (await this.plugin.loadData()) as Partial<IncrementalIdPluginConfiguration> | null;
   }
 }

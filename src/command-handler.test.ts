@@ -21,16 +21,13 @@ describe('CommandHandler', () => {
     registered = new Set();
     const plugin = {
       manifest: { id: PLUGIN_ID },
+      app: { commands: { removeCommand: (id: string) => registered.delete(id) } },
       configuration: { configuration: { idDefinitions: [] } },
       addCommand: (command: Command) => {
         registered.add(`${PLUGIN_ID}:${command.id}`);
         return command;
       },
     } as unknown as IncrementalIdPlugin;
-
-    (globalThis as unknown as { app: unknown }).app = {
-      commands: { removeCommand: (id: string) => registered.delete(id) },
-    };
 
     handler = new CommandHandler(plugin);
   });
