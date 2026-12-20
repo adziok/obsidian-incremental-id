@@ -20,7 +20,7 @@ npm run prettier:fix   # format src/**/*.ts
 npm run commit         # commitizen (conventional commits)
 ```
 
-CI (`.github/workflows/ci.yml`) runs lint, jest, then build on Node 20.
+CI (`.github/workflows/ci.yml`) runs lint on Node 24, and jest plus the build on Node 22, 24 and 26. It installs with `npm ci`, so `package-lock.json` must stay in sync with `package.json`.
 
 ## Architecture
 
