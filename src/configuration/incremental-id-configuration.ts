@@ -19,7 +19,7 @@ const DEFAULT_CONFIGURATION: IncrementalIdPluginConfiguration = {
 };
 
 export class IncrementalIdConfiguration {
-  configuration: IncrementalIdPluginConfiguration;
+  configuration!: IncrementalIdPluginConfiguration;
   protected constructor(private readonly plugin: IncrementalIdPlugin) {}
 
   static async create(plugin: IncrementalIdPlugin) {

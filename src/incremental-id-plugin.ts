@@ -6,8 +6,8 @@ import { runMigrations } from './utils/run-migrations';
 import { generateIncrementalId } from './generate-incremental-id';
 
 export class IncrementalIdPlugin extends Plugin {
-  configuration: IncrementalIdConfiguration;
-  commandHandler: CommandHandler;
+  configuration!: IncrementalIdConfiguration;
+  commandHandler!: CommandHandler;
 
   async onload() {
     await this.loadConfiguration();
@@ -17,15 +17,11 @@ export class IncrementalIdPlugin extends Plugin {
 
     this.app.insertIncrementalId = async (prefix: string) => {
       const idDef = await this.configuration.getIncrementId(prefix);
-      if (idDef) {
-        return generateIncrementalId(idDef);
-      }
+      return idDef ? generateIncrementalId(idDef) : undefined;
     };
     this.app.insertCurrentIncrementalId = async (prefix: string) => {
       const idDef = await this.configuration.getCurrentId(prefix);
-      if (idDef) {
-        return generateIncrementalId(idDef);
-      }
+      return idDef ? generateIncrementalId(idDef) : undefined;
     };
   }
 

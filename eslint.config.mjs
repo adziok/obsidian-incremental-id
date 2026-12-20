@@ -10,7 +10,6 @@ export default defineConfig(
     'main.js',
     'eslint.config.mjs',
     'esbuild.config.mjs',
-    'version-bump.mjs',
     'jest.config.js',
     'versions.json',
     'package-lock.json',
