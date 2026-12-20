@@ -14,7 +14,6 @@ const idDefinition = (prefix: string): IdDefinition => ({
 });
 
 describe('CommandHandler', () => {
-  // Mirrors Obsidian: commands are stored under `<plugin id>:<command id>`.
   let registered: Set<string>;
   let handler: CommandHandler;
 

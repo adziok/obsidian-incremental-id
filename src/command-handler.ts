@@ -19,7 +19,6 @@ export class CommandHandler {
 
     if (newIdDefinition) {
       this.plugin.addCommand({
-        // Obsidian prefixes this with the plugin id, see getCommandId.
         id: newIdDefinition.prefix,
         name: `Insert ${newIdDefinition.name}`,
         editorCallback: async (editor: Editor) => {
@@ -41,7 +40,6 @@ export class CommandHandler {
     }
   }
 
-  // Full id of a registered command: addCommand prefixes the given id with `<plugin id>:`.
   getCommandId(prefix: string) {
     return `${this.plugin.manifest.id}:${prefix}`;
   }
