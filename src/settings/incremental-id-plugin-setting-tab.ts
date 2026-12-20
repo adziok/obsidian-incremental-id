@@ -147,9 +147,9 @@ export class IncrementalIdPluginSettingTab extends PluginSettingTab {
           cb.setButtonText('Delete')
             .setCta()
             .onClick(async () => {
-              this.config.configuration.idDefinitions.splice(index, 1);
+              const [removed] = this.config.configuration.idDefinitions.splice(index, 1);
               await this.config.save();
-              this.plugin.commandHandler.remove(this.config.configuration.idDefinitions[index]);
+              this.plugin.commandHandler.remove(removed);
 
               this.display();
             });

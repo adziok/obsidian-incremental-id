@@ -41,6 +41,6 @@ export class CommandHandler {
   }
 
   getCommandId(prefix: string) {
-    return `${this.plugin.manifest.id}:insert-id:${prefix}`;
+    return `${this.plugin.manifest.id}:${prefix}`;
   }
 }
