@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), and releases are made with [release-please](https://github.com/googleapis/release-please).
 
+## [0.6.0](https://github.com/adziok/obsidian-incremental-id/compare/0.5.2...0.6.0) (2026-12-20)
+
+
+### Features
+
+* edit the separator and current iteration of existing IDs ([ef51cd0](https://github.com/adziok/obsidian-incremental-id/commit/ef51cd09852b338349332bf2749bbfaf0bf7efc1)), refs [#11](https://github.com/adziok/obsidian-incremental-id/issues/11) [#4](https://github.com/adziok/obsidian-incremental-id/issues/4)
+
 ## [0.5.2](https://github.com/adziok/obsidian-incremental-id/compare/0.5.1...0.5.2) (2026-12-20)
 
 
