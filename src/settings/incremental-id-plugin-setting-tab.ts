@@ -92,32 +92,21 @@ export class IncrementalIdPluginSettingTab extends PluginSettingTab {
           });
       });
     s.infoEl.remove();
-    s.settingEl.style.border = '2px solid #000000';
-    s.settingEl.style.padding = '4px';
-    s.settingEl.style.marginBottom = '4px';
-    s.controlEl.style.display = 'flex';
-    s.controlEl.style.flexWrap = 'wrap';
-    s.controlEl.style.justifyContent = 'flex-start';
+    s.settingEl.addClass('incremental-id-definition');
   }
 
   addIdDefinitionSettingsSection(): void {
-    this.containerEl.createEl('h2', { text: 'Provide your IDs' });
+    new Setting(this.containerEl).setName('Provide your IDs').setHeading();
 
-    const desc = document.createDocumentFragment();
-    desc.append('Particular IDs allow you to have a few separated IDs for different types of notes.');
-    new Setting(this.containerEl).setDesc(desc);
-
-    const fieldsDesc = document.createDocumentFragment();
-    fieldsDesc.append(
+    new Setting(this.containerEl).setDesc(
+      'Particular IDs allow you to have a few separated IDs for different types of notes.',
+    );
+    new Setting(this.containerEl).setDesc(
       'Options: Name, prefix, separator, current iteration, enable leading zeros, number of leading zeros',
     );
-    new Setting(this.containerEl).setDesc(fieldsDesc);
-
-    const leadingZerosDesc = document.createDocumentFragment();
-    leadingZerosDesc.append(
+    new Setting(this.containerEl).setDesc(
       'Leading zeros generate zeros before current iteration, for example: CD-00000001, CD-00000002, CD-00000003',
     );
-    new Setting(this.containerEl).setDesc(leadingZerosDesc);
 
     this.config.configuration.idDefinitions.forEach((idDefinition, index) => {
       const s = new Setting(this.containerEl)
@@ -155,12 +144,7 @@ export class IncrementalIdPluginSettingTab extends PluginSettingTab {
             });
         });
       s.infoEl.remove();
-      s.settingEl.style.border = '2px solid #000000';
-      s.settingEl.style.padding = '4px';
-      s.settingEl.style.marginBottom = '4px';
-      s.controlEl.style.display = 'flex';
-      s.controlEl.style.flexWrap = 'wrap';
-      s.controlEl.style.justifyContent = 'flex-start';
+      s.settingEl.addClass('incremental-id-definition');
     });
   }
 

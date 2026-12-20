@@ -1,8 +1,11 @@
-/*
+.setting-item.incremental-id-definition {
+  border: 2px solid #000000;
+  padding: 4px;
+  margin-bottom: 4px;
+}
 
-This CSS file will be included with your plugin, and
-available in the app when your plugin is enabled.
-
-If your plugin does not need CSS, delete this file.
-
-*/
+.incremental-id-definition .setting-item-control {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
