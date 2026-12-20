@@ -22,21 +22,21 @@ export class Notice implements ONotice {
 
 export class App {
   /** @public */
-  workspace: Workspace;
+  declare workspace: Workspace;
 
   /** @public */
-  vault: Vault;
+  declare vault: Vault;
   /** @public */
-  metadataCache: MetadataCache;
+  declare metadataCache: MetadataCache;
 
   /** @public */
-  fileManager: FileManager;
+  declare fileManager: FileManager;
 
   /**
    * The last known user interaction event, to help commands find out what modifier keys are pressed.
    * @public
    */
-  lastEvent: UserEvent | null;
+  declare lastEvent: UserEvent | null;
 }
 
 export class Plugin {}

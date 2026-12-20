@@ -10,8 +10,8 @@ An Obsidian plugin that generates Jira-like incremental IDs (`DN-1`, `DN-2`, …
 
 ```bash
 npm install
-npm run dev            # esbuild one-off dev build -> main.js (inline sourcemaps)
-npm run build          # tsc type-check (no emit) + production esbuild bundle -> main.js
+npm run dev            # esbuild watch mode -> main.js (inline sourcemaps), rebuilds on change
+npm run build          # tsc type-check (no emit) + minified production bundle -> main.js
 npx jest               # run all tests (CI uses this; there is no npm test script)
 npx jest src/generate-incremental-id.test.ts   # single test file
 npx jest -t "<test name>"                       # single test by name
@@ -29,7 +29,7 @@ CI (`.github/workflows/ci.yml`) runs lint on Node 24, and jest plus the build on
 - **`IncrementalIdConfiguration`** (`src/configuration/`) owns the persisted state (`IncrementalIdPluginConfiguration`: `idDefinitions` + `appliedMigrations`), stored in the vault's `data.json` through `plugin.loadData/saveData`. Saved data is shallow-merged over `DEFAULT_CONFIGURATION`. `getIncrementId` changes and saves the counter before returning the definition; `getCurrentId` only reads.
 - **`generateIncrementalId`** is a pure formatter (`prefix + separator + iteration`, with optional zero padding). It never mutates the counter. This is the file covered by unit tests.
 - **`CommandHandler`** registers and removes one editor command per definition. The settings tab (`src/settings/incremental-id-plugin-setting-tab.ts`) calls `commandHandler.add(old, new)` / `remove(def)` when definitions change, and runs `isIdDefinitionValid` before saving. Validation errors are shown through `Logger` (Obsidian `Notice`s), not thrown.
-- **Migrations** (`src/migrations/`) upgrade older saved configuration data. To add one: create a class extending `BaseMigration` (file name prefixed with a timestamp), and add it to the `migrations` array in `src/migrations/index.ts`. `runMigrations` runs every migration whose `name` is not in `appliedMigrations`, but it does **not** record or save them itself. Each migration's `up()` must push `this.name` onto `appliedMigrations` and call `config.save()`.
+- **Migrations** (`src/migrations/`) upgrade older saved configuration data. To add one: create a class extending `BaseMigration` (file name prefixed with a timestamp), and add it to the `migrations` array in `src/migrations/index.ts`. `runMigrations` runs every migration whose `name` is not in `appliedMigrations`, but it does **not** record or save them itself. Each migration's `up()` must push `this.name` onto `appliedMigrations` and call `config.save()`. A migration's `name` must be a string literal, never `SomeClass.name`: production builds are minified, which renames classes, so a derived name wouldn't match the one stored in users' `data.json` and the migration would run again. `src/migrations/index.test.ts` pins the existing names, so add each new name there.
 
 Command IDs: a command is registered with `id: prefix`, and Obsidian stores it as `<plugin id>:<prefix>`, which is what `CommandHandler.getCommandId` returns for removal. Keep the registered `id` as the bare prefix, because users' hotkeys are bound to it.
 ## Testing

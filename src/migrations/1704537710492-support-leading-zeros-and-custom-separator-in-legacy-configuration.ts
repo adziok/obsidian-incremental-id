@@ -3,7 +3,7 @@ import { IncrementalIdConfiguration } from '../configuration/incremental-id-conf
 import { Version } from '../utils/version';
 
 export class SupportLeadingZerosAndCustomSeparatorInLegacyConfigurationMigration extends BaseMigration {
-  name = SupportLeadingZerosAndCustomSeparatorInLegacyConfigurationMigration.name;
+  name = 'SupportLeadingZerosAndCustomSeparatorInLegacyConfigurationMigration';
   description = 'Add default values related to separator and leading zeros to existing configuration';
   version = Version.parse('0.4.0');
 
