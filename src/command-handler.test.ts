@@ -47,4 +47,13 @@ describe('CommandHandler', () => {
     handler.remove(idDefinition('DN'));
     expect(registered).toEqual(new Set([`${PLUGIN_ID}:TASK`]));
   });
+
+  it('swaps commands when synced settings change', () => {
+    handler.add(null, idDefinition('DN'));
+    handler.add(null, idDefinition('TASK'));
+
+    handler.replaceAll([idDefinition('DN'), idDefinition('TASK')], [idDefinition('DN'), idDefinition('BUG')]);
+
+    expect(registered).toEqual(new Set([`${PLUGIN_ID}:DN`, `${PLUGIN_ID}:BUG`]));
+  });
 });
