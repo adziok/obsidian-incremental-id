@@ -5,6 +5,7 @@
       "release-type": "node",
       "include-component-in-tag": false,
       "include-v-in-tag": false,
+      "include-v-in-release-name": false,
       "draft": true,
       "force-tag-creation": true,
       "extra-files": [
