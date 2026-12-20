@@ -38,3 +38,7 @@ export class App {
    */
   lastEvent: UserEvent | null;
 }
+
+export class Plugin {}
+
+export class PluginSettingTab {}

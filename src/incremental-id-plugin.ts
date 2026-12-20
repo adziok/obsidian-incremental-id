@@ -40,6 +40,9 @@ export class IncrementalIdPlugin extends Plugin {
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
     app.insertIncrementalId = undefined;
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore
+    app.insertCurrentIncrementalId = undefined;
   }
 
   private async loadConfiguration() {
