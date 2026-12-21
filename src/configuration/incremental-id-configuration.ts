@@ -2,7 +2,7 @@ import { Logger } from '../utils';
 import { IncrementalIdPlugin } from '../incremental-id-plugin';
 import { IdDefinition, IncrementalIdPluginConfiguration } from '../types';
 
-const DEFAULT_CONFIGURATION: IncrementalIdPluginConfiguration = {
+const createDefaultConfiguration = (): IncrementalIdPluginConfiguration => ({
   appliedMigrations: [],
   idDefinitions: [
     {
@@ -16,7 +16,7 @@ const DEFAULT_CONFIGURATION: IncrementalIdPluginConfiguration = {
       },
     },
   ],
-};
+});
 
 export class IncrementalIdConfiguration {
   configuration!: IncrementalIdPluginConfiguration;
@@ -24,31 +24,54 @@ export class IncrementalIdConfiguration {
 
   static async create(plugin: IncrementalIdPlugin) {
     const instance = new IncrementalIdConfiguration(plugin);
-    instance.configuration = Object.assign({}, DEFAULT_CONFIGURATION, await instance._load());
+    await instance.load();
 
     return instance;
   }
 
-  async getIncrementId(aPrefix: IdDefinition['prefix']) {
-    const index = this.configuration.idDefinitions.findIndex(({ prefix }) => prefix === aPrefix);
-    if (index < 0) {
-      Logger.error(new Error('Invalid ID prefix'));
-      return;
-    }
+  private pending: Promise<unknown> = Promise.resolve();
 
-    this.configuration.idDefinitions[index].currentIteration++;
-    await this.save();
-    return this.configuration.idDefinitions[index];
+  getIncrementId(aPrefix: IdDefinition['prefix']): Promise<IdDefinition | undefined> {
+    return this.runExclusively(async () => {
+      await this.load();
+      const definition = this.findDefinition(aPrefix);
+      if (!definition) {
+        return undefined;
+      }
+
+      definition.currentIteration++;
+      await this.save();
+      return definition;
+    });
   }
 
-  async getCurrentId(aPrefix: IdDefinition['prefix']) {
-    const index = this.configuration.idDefinitions.findIndex(({ prefix }) => prefix === aPrefix);
-    if (index < 0) {
-      Logger.error(new Error('Invalid ID prefix'));
-      return;
-    }
+  getCurrentId(aPrefix: IdDefinition['prefix']): Promise<IdDefinition | undefined> {
+    return this.runExclusively(async () => {
+      await this.load();
+      return this.findDefinition(aPrefix);
+    });
+  }
 
-    return this.configuration.idDefinitions[index];
+  reload(): Promise<void> {
+    return this.runExclusively(() => this.load());
+  }
+
+  private findDefinition(aPrefix: IdDefinition['prefix']): IdDefinition | undefined {
+    const definition = this.configuration.idDefinitions.find(({ prefix }) => prefix === aPrefix);
+    if (!definition) {
+      Logger.error(new Error('Invalid ID prefix'));
+    }
+    return definition;
+  }
+
+  private runExclusively<T>(task: () => Promise<T>): Promise<T> {
+    const result = this.pending.then(task);
+    this.pending = result.catch(() => undefined);
+    return result;
+  }
+
+  private async load(): Promise<void> {
+    this.configuration = Object.assign(createDefaultConfiguration(), await this._load());
   }
 
   async save() {

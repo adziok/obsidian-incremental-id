@@ -7,7 +7,16 @@ export class CommandHandler {
   constructor(private plugin: IncrementalIdPlugin) {}
 
   register(): void {
-    this.plugin.configuration.configuration.idDefinitions.forEach((idDefinition) => {
+    this.addAll(this.plugin.configuration.configuration.idDefinitions);
+  }
+
+  replaceAll(previous: IdDefinition[], next: IdDefinition[]): void {
+    previous.forEach((idDefinition) => this.remove(idDefinition));
+    this.addAll(next);
+  }
+
+  private addAll(idDefinitions: IdDefinition[]): void {
+    idDefinitions.forEach((idDefinition) => {
       if (idDefinition.prefix) {
         this.add(null, idDefinition);
       }

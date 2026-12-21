@@ -30,5 +30,10 @@ If you want to reuse the same ID in the template you can use the following code:
 <% await app.insertCurrentIncrementalId('DN') %>
 ```
 
+## Using several devices
+Counters are stored in the plugin's `data.json`. If you sync your vault, for example with Obsidian Sync, the plugin reads the latest synced counters before generating each ID, and it picks up settings that change on another device.
+
+Sync isn't instant, though. If two devices generate an ID from the same counter before the change has synced, both can get the same ID. To avoid that, give each device its own ID definition (prefix), or wait for sync to finish before generating IDs on another device.
+
 ## Why?
 I'm creating this plugin because I'm starting to use the kanban plugin and I want to have the option to reference a specific note in commits.

@@ -30,6 +30,12 @@ export class IncrementalIdPlugin extends Plugin {
     this.app.insertCurrentIncrementalId = undefined;
   }
 
+  async onExternalSettingsChange() {
+    const previous = this.configuration.configuration.idDefinitions;
+    await this.configuration.reload();
+    this.commandHandler.replaceAll(previous, this.configuration.configuration.idDefinitions);
+  }
+
   private async loadConfiguration() {
     this.configuration = await IncrementalIdConfiguration.create(this);
     this.commandHandler = new CommandHandler(this);
